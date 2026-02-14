@@ -4,7 +4,6 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-green)
 ![Ollama](https://img.shields.io/badge/Ollama-Local%20LLM-orange)
 ![Docker](https://img.shields.io/badge/Docker-Supported-blue)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 KRAFT is a multi-agent artificial intelligence platform designed to solve complex industrial and technical problems through coordinated AI collaboration.
