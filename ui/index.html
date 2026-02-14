@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KRAFT — Industrial AI Agent</title>
+
+<!-- Markdown Renderer -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #111827;
+  --card: #1f2937;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --border: rgba(255,255,255,0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  font-weight: 700;
+  font-size: 20px;
+  color: #60a5fa;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 70px);
+}
+
+.output-area {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.message {
+  background: var(--card);
+  padding: 18px;
+  border-radius: 12px;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.input-box {
+  display: flex;
+  gap: 10px;
+}
+
+textarea {
+  flex: 1;
+  resize: none;
+  height: 70px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: white;
+  font-size: 15px;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+button {
+  padding: 0 24px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-hover);
+}
+
+.loader {
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 10px;
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">KRAFT — Industrial AI Agent</div>
+
+<div class="container">
+
+  <div class="output-area" id="outputArea"></div>
+
+  <div class="loader" id="loader">
+    ⏳ Analyzing with AI...
+  </div>
+
+  <div class="input-box">
+    <textarea id="task" placeholder="Describe your task..."></textarea>
+    <button onclick="runAnalysis()">Run</button>
+  </div>
+
+</div>
+
+<script>
+
+// 🧠 Conversation memory
+let history = [];
+
+const textarea = document.getElementById("task");
+const outputArea = document.getElementById("outputArea");
+const loader = document.getElementById("loader");
+
+// Enter to send (Shift+Enter = newline)
+textarea.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    runAnalysis();
+  }
+});
+
+async function runAnalysis() {
+
+  const task = textarea.value.trim();
+  if (!task) return;
+
+  textarea.value = "";
+
+  // Add user message to history
+  history.push({ role: "user", content: task });
+
+  // Render user message
+  outputArea.innerHTML += `
+    <div class="message"><strong>You:</strong><br>${task}</div>
+  `;
+
+  // Create AI message container
+  const aiMessage = document.createElement("div");
+  aiMessage.className = "message";
+  aiMessage.innerHTML = "<strong>KRAFT:</strong><br>";
+  outputArea.appendChild(aiMessage);
+
+  loader.style.display = "block";
+
+  let fullText = "";
+
+  try {
+
+    const response = await fetch("/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history })
+    });
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value);
+      fullText += chunk;
+
+      aiMessage.innerHTML =
+        "<strong>KRAFT:</strong><br>" +
+        marked.parse(fullText);
+
+      outputArea.scrollTop = outputArea.scrollHeight;
+    }
+
+    // 🧠 Save AI reply to history
+    history.push({ role: "assistant", content: fullText });
+
+  } catch (err) {
+    aiMessage.innerText = "Error: " + err;
+  }
+
+  loader.style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
