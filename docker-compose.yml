@@ -6,18 +6,20 @@ services:
     ports:
       - "8080:8080"
     env_file:
-      - .env
+      - path: .env
+        required: false        # app runs without .env (falls back to Ollama)
     environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_BASE_URL=http://ollama:11434   # overrides .env value inside container
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
       interval: 30s
       timeout: 5s
+      start_period: 15s        # give uvicorn time to boot before first check
       retries: 3
     restart: unless-stopped
 
   # Only needed when running without Perplexity/OpenRouter keys (local fallback)
-  # docker compose --profile local up
+  # Usage: docker compose --profile local up
   ollama:
     profiles: ["local"]
     image: ollama/ollama:latest
