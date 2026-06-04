@@ -1,17 +1,25 @@
 services:
 
-  ai-analyst:
+  kraft:
     build: .
     container_name: kraft-app
     ports:
       - "8080:8080"
-    depends_on:
-      - llm
+    env_file:
+      - .env
     environment:
-      - OLLAMA_BASE_URL=http://llm:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
 
-  llm:
+  # Only needed when running without Perplexity/OpenRouter keys (local fallback)
+  # docker compose --profile local up
+  ollama:
+    profiles: ["local"]
     image: ollama/ollama:latest
     container_name: kraft-ollama
     ports:
