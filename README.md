@@ -1,227 +1,98 @@
-# KRAFT — Industrial Agentic AI System
+# KRAFT 2.0 — AI Thesis Assistant
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-green)
-![Ollama](https://img.shields.io/badge/Ollama-Local%20LLM-orange)
+![Perplexity](https://img.shields.io/badge/Perplexity-Research_LLM-8B5CF6)
+![OpenRouter](https://img.shields.io/badge/OpenRouter-Free_Reasoning-F59E0B)
+![Ollama](https://img.shields.io/badge/Ollama-Local_Fallback-orange)
 ![Docker](https://img.shields.io/badge/Docker-Supported-blue)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
-KRAFT is a multi-agent artificial intelligence platform designed to solve complex industrial and technical problems through coordinated AI collaboration.
-
-Rather than relying on a single model, KRAFT orchestrates specialized agents that plan, research, analyze, and generate structured reports through a defined reasoning pipeline.
+KRAFT 2.0 is a multi-agent AI system that automates academic literature review for thesis work. Give it a research topic and it searches real papers on arXiv and Semantic Scholar, synthesises findings with live web context via Perplexity, and produces a publication-ready literature review with peer review feedback.
 
 ---
 
-## Overview
+## What it does
 
-KRAFT enables users to submit natural language tasks and receive comprehensive analytical outputs produced through multi-step reasoning.
-
-Key capabilities include:
-
-- Multi-agent reasoning architecture  
-- Structured report generation  
-- Real-time streaming responses  
-- Conversational context retention  
-- Local-first execution using Ollama  
-- API-driven backend  
-- Modular and extensible design  
-- Web-based interface  
-- Container-ready deployment  
+1. **Decomposes** your research topic into focused sub-questions
+2. **Searches** arXiv and Semantic Scholar in parallel for real papers
+3. **Synthesises** findings with live web context via Perplexity
+4. **Analyses** themes, research gaps, and contradictions across the literature
+5. **Drafts** a 700–1000 word thematic literature review in APA format
+6. **Peer reviews** the draft — checks for hallucinated citations, argument quality, and gap positioning
 
 ---
 
-## Multi-Agent Workflow
-
-KRAFT decomposes complex tasks into coordinated stages handled by specialized agents.
+## Pipeline
 
 ```
-User Input
-   ↓
-Task Interpretation
-   ↓
-Planner Agent
-   ↓
-Research Phase
-   ↓
-Researcher Agent
-   ↓
-Analysis Phase
-   ↓
-Analyst Agent
-   ↓
-Report Generation
-   ↓
-Writer Agent
-   ↓
-Quality Review
-   ↓
-Critic Agent
-   ↓
-Final Structured Output
+User Input (research topic)
+         ↓
+   Planner Agent          ← extracts 3-5 sub-questions + search terms
+         ↓
+  Researcher Agent        ← parallel arXiv + Semantic Scholar fan-out
+   (Perplexity LLM)          + live web synthesis via Perplexity
+         ↓
+   Analyst Agent          ← themes, gaps, contradictions, methodology
+         ↓
+    Writer Agent          ← thematic literature review, APA citations
+         ↓
+    Critic Agent          ← hallucination check, argument quality, rating
+         ↓
+  Final Output (lit review + peer review)
 ```
 
 ---
 
-## Agent Roles
+## LLM Routing
 
-**Planner**  
-Defines the solution strategy and decomposes tasks into actionable steps.
+| Agent | LLM | Purpose |
+|---|---|---|
+| Researcher | Perplexity `sonar-small-online` | Live web search + citation synthesis |
+| Planner, Analyst, Writer, Critic | OpenRouter `llama-3.1-8b-instruct:free` | Reasoning (free) |
+| All agents (fallback) | Ollama local model | Works offline, no API keys needed |
 
-**Researcher**  
-Collects relevant knowledge, context, and supporting information.
-
-**Analyst**  
-Processes findings, performs reasoning, and derives insights.
-
-**Writer**  
-Generates structured, human-readable reports.
-
-**Critic**  
-Evaluates output quality, coherence, and completeness.
-
----
-
-## System Architecture
-
-```
-Browser (Web UI)
-      ↓
-FastAPI Backend
-      ↓
-Streaming Controller
-      ↓
-Agent Orchestrator
-      ↓
-Multi-Agent Pipeline
-      ↓
-LLM Interface Layer
-      ↓
-Local Model (Ollama) or External API
-```
-
----
-
-## Request Lifecycle
-
-```
-User Request
-      ↓
-Frontend sends request to backend
-      ↓
-Backend streams request to agent system
-      ↓
-Agents collaborate to solve task
-      ↓
-Intermediate outputs generated
-      ↓
-Writer agent composes final report
-      ↓
-Response streamed back to UI
-```
-
----
-
-## Core Capabilities
-
-### Autonomous Multi-Step Reasoning
-Breaks complex problems into manageable stages and solves them sequentially.
-
-### Structured Report Generation
-Produces coherent analytical outputs instead of simple conversational replies.
-
-### Real-Time Streaming
-Delivers output incrementally for improved responsiveness.
-
-### Conversational Context Retention
-Maintains session-level memory to support follow-up interactions.
-
-### Local AI Operation
-Runs entirely offline using locally hosted models via Ollama.
-
-### Modular Extensibility
-Agents and components can be extended or replaced independently.
-
-### Tool Integration Ready
-Supports integration with external capabilities such as search, code execution, and data sources.
-
----
-
-## Target Use Cases
-
-- Industry 4.0 analysis  
-- Manufacturing optimization  
-- Engineering research  
-- Risk assessment  
-- Technical documentation  
-- Strategic planning  
-- Process evaluation  
-- Knowledge synthesis  
-
----
-
-## Project Structure
-
-```
-ai-analyst-mcp/
-├── api/              # FastAPI server and endpoints
-├── agents/           # Multi-agent orchestration logic
-├── tools/            # External tool integrations
-├── llm/              # Model interface layer
-├── memory/           # Session memory components
-├── config/           # Application settings
-├── ui/               # Frontend interface
-├── requirements.txt
-├── Dockerfile
-└── docker-compose.yml
-```
+Fallback chain: Perplexity → OpenRouter → Ollama. Set only the keys you have.
 
 ---
 
 ## Quick Start
 
-### Install Ollama
-
-Download and install:
-
-https://ollama.com
-
-Pull a model:
+### 1. Clone and install
 
 ```bash
-ollama pull llama3
-```
-
----
-
-### Install Dependencies
-
-```bash
+git clone https://github.com/AniketDeshpande-23/kraft-agentic-ai.git
+cd kraft-agentic-ai
 pip install -r requirements.txt
 ```
 
----
-
-### Start the API Server
+### 2. Configure API keys
 
 ```bash
-uvicorn api.main:app --reload
+cp .env.example .env
 ```
+
+Edit `.env`:
+
+```env
+PERPLEXITY_API_KEY=pplx-...       # perplexity.ai/settings/api
+OPENROUTER_API_KEY=sk-or-...      # openrouter.ai/keys (free tier)
+OLLAMA_MODEL=mistral:latest       # local fallback if no keys set
+```
+
+Both API keys are optional — if absent, falls back to local Ollama.
+
+### 3. Run
+
+```bash
+uvicorn api.main:app --host 0.0.0.0 --port 8080
+```
+
+Open **http://localhost:8080**
 
 ---
 
-### Access the Application
-
-Open a browser and navigate to:
-
-```
-http://localhost:8000
-```
-
----
-
-## Containerized Deployment
-
-Run the system using Docker:
+## Docker
 
 ```bash
 docker compose up --build
@@ -229,53 +100,99 @@ docker compose up --build
 
 ---
 
+## Project Structure
+
+```
+kraft-agentic-ai/
+├── api/
+│   └── main.py               # FastAPI: /stream (SSE), /analyze, /health
+├── agents/
+│   ├── graph.py              # LangGraph state machine
+│   ├── planner.py            # Sub-question decomposition
+│   ├── researcher.py         # Parallel arXiv + S2 + Perplexity synthesis
+│   ├── analyst.py            # Gap analysis, themes, contradictions
+│   ├── writer.py             # Literature review drafter
+│   └── critic.py             # Hallucination check + peer review
+├── tools/
+│   ├── arxiv_search.py       # arXiv API (free, no key)
+│   ├── semantic_scholar.py   # Semantic Scholar API (free, no key)
+│   ├── fetch_page.py
+│   └── registry.py
+├── llm/
+│   ├── router.py             # Perplexity / OpenRouter / Ollama routing
+│   └── client.py             # Backward-compat shim
+├── memory/
+│   └── session_store.py      # SQLite session persistence
+├── config/
+│   └── settings.py           # Pydantic settings (reads .env)
+├── ui/
+│   └── index.html            # Dark UI: phase progress, paper sidebar
+├── requirements.txt
+├── .env.example
+├── Dockerfile
+└── docker-compose.yml
+```
+
+---
+
 ## API Reference
 
-### Streamed Analysis Endpoint
+### `POST /stream`
 
-**POST /stream**
+SSE endpoint. Streams pipeline progress as JSON events.
 
-#### Request Body
-
+**Request:**
 ```json
 {
-  "messages": [
-    { "role": "user", "content": "Explain Industry 4.0" }
-  ]
+  "messages": [{ "role": "user", "content": "Transformer models for low-resource NLP" }],
+  "session_id": "optional-uuid"
 }
 ```
 
-Returns a progressively streamed response suitable for real-time interfaces.
+**SSE event types:**
+
+| type | payload |
+|---|---|
+| `start` | `message`, `session_id` |
+| `phase_complete` | `phase`, `label` |
+| `content` | `phase`, `content` |
+| `papers` | `papers[]` (title, authors, year, url, source, citations) |
+| `done` | — |
+| `error` | `message` |
+
+### `POST /analyze`
+
+Synchronous. Returns full graph state as JSON.
+
+### `GET /health`
+
+```json
+{ "status": "ok", "version": "2.0" }
+```
 
 ---
 
-## Limitations
+## Cost Estimate
 
-- Output quality depends on the underlying language model  
-- Long conversations may exceed model context limits  
-- Session memory resets unless persistent storage is implemented  
-- Without external tools, knowledge is static  
-- Multi-agent workflows may introduce additional latency  
-- Local models may require significant compute resources  
+With Perplexity + OpenRouter free tier:
 
----
+| Component | Cost per query |
+|---|---|
+| Perplexity (researcher) | ~$0.006 |
+| OpenRouter (4 agents) | $0.00 |
+| arXiv + Semantic Scholar | $0.00 |
+| **Total** | **~$0.006** |
 
-## Technology Stack
-
-- Backend: FastAPI (Python)  
-- Language Models: Ollama or OpenAI-compatible APIs  
-- Agent System: Custom orchestration graph  
-- Frontend: HTML, CSS, JavaScript  
-- Streaming: Server-side streaming responses  
-- Deployment: Docker  
+5 queries ≈ $0.03
 
 ---
 
-## Contributing
+## Tech Stack
 
-Contributions, issues, and feature requests are welcome.
-
-1. Fork the repository  
-2. Create a feature branch  
-3. Commit your changes  
-4. Submit a pull request  
+- **Backend:** FastAPI + LangGraph
+- **Research:** arXiv API, Semantic Scholar API, Perplexity sonar
+- **Reasoning:** OpenRouter free LLMs / Ollama local
+- **Streaming:** SSE (Server-Sent Events)
+- **Persistence:** SQLite (sessions)
+- **Frontend:** HTML/CSS/JS with marked.js
+- **Deployment:** Docker + Uvicorn
