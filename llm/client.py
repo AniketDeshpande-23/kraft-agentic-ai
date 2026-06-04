@@ -1,9 +1,4 @@
-from langchain_openai import ChatOpenAI
+# Backward-compat shim — new code should import from llm.router directly
+from llm.router import get_reasoning_llm
 
-llm = ChatOpenAI(
-    base_url="http://localhost:11434/v1",
-    api_key="ollama",
-    model="qwen2.5:7b",
-    temperature=0.2,
-    streaming=True,
-)
+llm = get_reasoning_llm()
